@@ -55,8 +55,17 @@ export class TaskListComponent {
 
 
   deleteTask(id: number) {
+  const task = this.tasks.find(t => t.id === id);
+  if (!task) {
+    return;
+  }
+
+  const confirmed = confirm(`¿Seguro que deseas eliminar la tarea "${task.title}"?`);
+
+  if (confirmed) {
     this.taskService.deleteTask(id);
   }
+}
 
   onPageChange(page: number) {
     this.currentPage = page;
