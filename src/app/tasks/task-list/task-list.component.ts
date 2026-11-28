@@ -39,7 +39,18 @@ export class TaskListComponent {
 
     return filtered.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize);
   }
+  get totalTasks(): number {
+    return this.tasks.length;
+  }
 
+  get completedTasks(): number {
+    return this.tasks.filter(task => task.isCompleted).length;
+  }
+
+  get pendingTasks(): number {
+    return this.tasks.filter(task => !task.isCompleted).length;
+  }
+  
   setFilter(filter: string) {
     this.selectedFilter = filter;
     this.currentPage = 1;

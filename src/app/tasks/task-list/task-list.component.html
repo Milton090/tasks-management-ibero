@@ -4,7 +4,11 @@
          <div class="card-body">
             <h4 class="card-title">Lista de Tareas</h4>
             <h5 class="card-subtitle text-muted">Estado y detalles de las tareas</h5>
-
+            <div class="d-flex gap-3 my-3">
+               <span class="badge bg-secondary">Total: {{ totalTasks }}</span>
+               <span class="badge bg-success">Completadas: {{ completedTasks }}</span>
+               <span class="badge bg-warning">Pendientes: {{ pendingTasks }}</span>
+            </div>
             <div class="d-flex justify-content-between align-items-center mb-3">
                <div class="filters">
                   <button class="btn btn-outline-primary me-2" [class.active]="selectedFilter === 'all'"
