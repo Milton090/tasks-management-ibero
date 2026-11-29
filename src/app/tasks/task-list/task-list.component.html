@@ -32,7 +32,10 @@
                   <tbody>
                      <tr *ngFor="let task of filteredTasks; index as i" [class.completed-row]="task.isCompleted">
                         <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
-                        <td>{{ task.title }}</td>
+                        <td>
+                           {{ task.title }}
+                           <div *ngIf="task.description" class="text-muted small text-wrap">{{ task.description }}</div>
+                        </td>
                         <td>{{ task.dueDate }}</td>
                         <td>
                            <ul>

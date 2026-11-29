@@ -7,6 +7,7 @@ interface Person {
 interface Task {
    id: number;
    title: string;
+   description?: string;
    dueDate: string;
    isCompleted: boolean;
    people: Person[];
