@@ -11,6 +11,7 @@ import { MatDialog } from '@angular/material/dialog';
 })
 export class TaskListComponent {
   selectedFilter: string = 'all';
+  searchText: string = '';
   tasks: Task[] = [];
   currentPage = 1;
   pageSize = 5;
@@ -28,7 +29,7 @@ export class TaskListComponent {
     });
   }
 
-  get filteredTasks() {
+  get matchingTasks() {
     let filtered = this.tasks;
 
     if (this.selectedFilter === 'completed') {
@@ -37,11 +38,24 @@ export class TaskListComponent {
       filtered = filtered.filter(task => !task.isCompleted);
     }
 
-    return filtered.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize);
+    const search = this.searchText.trim().toLowerCase();
+    if (search) {
+      filtered = filtered.filter(task => task.title.toLowerCase().includes(search));
+    }
+
+    return filtered;
+  }
+
+  get filteredTasks() {
+    return this.matchingTasks.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize);
   }
 
   setFilter(filter: string) {
     this.selectedFilter = filter;
+    this.currentPage = 1;
+  }
+
+  onSearch() {
     this.currentPage = 1;
   }
 
