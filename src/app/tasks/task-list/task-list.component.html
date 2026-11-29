@@ -39,7 +39,7 @@
                      </tr>
                   </thead>
                   <tbody>
-                     <tr *ngFor="let task of filteredTasks; index as i" [class.completed-row]="task.isCompleted">
+                     <tr *ngFor="let task of filteredTasks; index as i" [class.completed-row]="task.isCompleted" [class.overdue-row]="isOverdue(task)">
                         <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
                         <td>
                            {{ task.title }}
@@ -55,10 +55,18 @@
                            </ul>
                         </td>
                         <td>
-                           <span [class]="task.isCompleted ? 'badge bg-success' : 'badge bg-warning'">
-                              {{ task.isCompleted ? 'Completada' : 'Pendiente' }}
-                           </span>
-                        </td>
+   <span *ngIf="task.isCompleted" class="badge bg-success">
+      Completada
+   </span>
+
+   <span *ngIf="isOverdue(task)" class="badge bg-danger">
+      Vencida
+   </span>
+
+   <span *ngIf="!task.isCompleted && !isOverdue(task)" class="badge bg-warning">
+      Pendiente
+   </span>
+</td>
                         <td>
                            <div ngbDropdown>
                               <button class="btn btn-primary d-flex align-items-center" ngbDropdownToggle>

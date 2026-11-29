@@ -2,3 +2,8 @@
    background-color: #d4edda;
    color: #155724;
 }
+
+.table > tbody > tr.overdue-row > * {
+   background-color: #f8d7da;
+   color: #842029;
+}
