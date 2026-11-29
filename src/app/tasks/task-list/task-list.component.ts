@@ -53,6 +53,22 @@ export class TaskListComponent {
     this.taskToEdit = task;
   }
 
+  
+  //verifica si una tarea esta vencida
+  isOverdue(task: Task): boolean {
+    if (task.isCompleted || !task.dueDate) {
+      return false;
+    }
+
+    const today = new Date();
+    const currentDate = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, '0'),
+      String(today.getDate()).padStart(2, '0')
+    ].join('-');
+    return task.dueDate < currentDate;
+
+  }
 
   deleteTask(id: number) {
     this.taskService.deleteTask(id);
