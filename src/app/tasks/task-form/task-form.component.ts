@@ -35,6 +35,7 @@ export class TaskFormComponent implements OnInit {
 		this.taskForm = this.fb.group({
 			id: [Math.floor(Math.random() * 1000)],
 			title: ['', Validators.required],
+			description: [''],
 			dueDate: ['', Validators.required],
 			people: this.fb.array([], Validators.required),
 			isCompleted: [false],
