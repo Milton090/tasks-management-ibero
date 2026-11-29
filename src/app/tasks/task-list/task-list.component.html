@@ -17,6 +17,11 @@
                <button class="btn btn-primary" (click)="openTaskForm()">Agregar Tarea</button>
             </div>
 
+            <div class="mb-3">
+               <input type="text" class="form-control" placeholder="Buscar tarea por nombre..."
+                  [(ngModel)]="searchText" (ngModelChange)="onSearch()" />
+            </div>
+
             <div class="table-responsive">
                <table class="table table-hover align-middle text-nowrap table-bordered">
                   <thead>
@@ -63,12 +68,15 @@
                            </div>
                         </td>
                      </tr>
+                     <tr *ngIf="filteredTasks.length === 0">
+                        <td colspan="6" class="text-center text-muted">No se encontraron tareas</td>
+                     </tr>
                   </tbody>
                </table>
             </div>
          </div>
 
-         <ngb-pagination [collectionSize]="tasks.length" [(page)]="currentPage" [maxSize]="5" [rotate]="true"
+         <ngb-pagination [collectionSize]="matchingTasks.length" [(page)]="currentPage" [maxSize]="5" [rotate]="true"
             [boundaryLinks]="true" [pageSize]="pageSize" (pageChange)="onPageChange($event)"></ngb-pagination>
 
       </div>
