@@ -6,71 +6,68 @@ import { BehaviorSubject } from 'rxjs';
   providedIn: 'root'
 })
 export class TasksService {
-  public tasksSubject = new BehaviorSubject<Task[]>([]);
+  private readonly STORAGE_KEY = 'tasks';
 
-  constructor() {
-    const storedTasks = localStorage.getItem('tasks');
-    const initialTasks = storedTasks ? JSON.parse(storedTasks) : [];
-    this.tasksSubject = new BehaviorSubject<Task[]>(initialTasks);
+  public tasksSubject = new BehaviorSubject<Task[]>(this.loadTasks());
+
+  private loadTasks(): Task[] {
+    try {
+      const storedTasks = localStorage.getItem(this.STORAGE_KEY);
+      return storedTasks ? JSON.parse(storedTasks) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  // Punto unico para actualizar la lista en memoria y en el localStorage
+  private saveTasks(tasks: Task[]): void {
+    this.tasksSubject.next(tasks);
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(tasks));
+  }
+
+  private exists(id: number): boolean {
+    return this.tasksSubject.value.some((task) => task.id === id);
   }
 
   addTask(task: Task) {
-    const currentTasks = this.tasksSubject.value;
-    const updatedTasks = [...currentTasks, task];
-    this.tasksSubject.next(updatedTasks);
-
-    localStorage.setItem('tasks', JSON.stringify(updatedTasks));
+    this.saveTasks([...this.tasksSubject.value, task]);
   }
 
   markAsComplete(id: number): boolean {
-    const currentTasks = this.tasksSubject.value;
-    const taskFound = currentTasks.some(task => task.id === id);
-
-    if (taskFound) {
-      const updatedTasks = currentTasks.map(task =>
-        task.id === id ? { ...task, isCompleted: !task.isCompleted } : task
-      );
-
-      this.tasksSubject.next(updatedTasks);
-      localStorage.setItem('tasks', JSON.stringify(updatedTasks));
-      return true;
+    if (!this.exists(id)) {
+      return false;
     }
 
-    return false;
-  }
+    this.saveTasks(
+      this.tasksSubject.value.map((task) =>
+        task.id === id ? { ...task, isCompleted: !task.isCompleted } : task,
+      ),
+    );
 
+    return true;
+  }
 
   deleteTask(id: number): boolean {
-    const currentTasks = this.tasksSubject.value;
-    const taskExists = currentTasks.some(task => task.id === id);
-
-    if (taskExists) {
-      const updatedTasks = currentTasks.filter(task => task.id !== id);
-      this.tasksSubject.next(updatedTasks);
-      localStorage.setItem('tasks', JSON.stringify(updatedTasks));
-      return true;
+    if (!this.exists(id)) {
+      return false;
     }
 
-    return false;
-  }
+    this.saveTasks(this.tasksSubject.value.filter((task) => task.id !== id));
 
+    return true;
+  }
 
   updateTask(updatedTask: Task): boolean {
-    const currentTasks = this.tasksSubject.value;
-    const taskExists = currentTasks.some(task => task.id === updatedTask.id);
-
-    if (taskExists) {
-      const updatedTasks = currentTasks.map(task =>
-        task.id === updatedTask.id ? updatedTask : task
-      );
-
-      this.tasksSubject.next(updatedTasks);
-      localStorage.setItem('tasks', JSON.stringify(updatedTasks));
-      return true;
+    if (!this.exists(updatedTask.id)) {
+      return false;
     }
 
-    return false;
+    this.saveTasks(
+      this.tasksSubject.value.map((task) =>
+        task.id === updatedTask.id ? updatedTask : task
+      )
+    );
+
+    return true;
   }
-
 }
-
