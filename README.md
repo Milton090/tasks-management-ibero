@@ -31,3 +31,24 @@ ng serve
 
 
 >**Nota:** Esta opcion no es recomendada debido posibles problemas de versiones de Node y Angular dependiendo de la configuración de su máquina. Por lo que se recomienda el uso de Docker.
+
+## Estructura del proyecto y mantenimiento realizado
+El módulo principal está en src/app/tasks/ y se compone de:
+-
+tasks.service.ts: guarda y lee las tareas del localStorage. Toda la lectura y el guardado pasan por los
+métodos loadTasks() y saveTasks()
+.
+-
+task-list/: muestra la tabla de tareas con sus filtros, búsqueda, paginación y estado (completada,
+pendiente o vencida).
+-
+task-form/: formulario para crear y editar tareas con sus personas asociadas.
+### Mantenimiento (Tarea 6 - Reingeniería)
+- Se centralizó el guardado de datos en el servicio y se agregó manejo de datos dañados.
+- Se agregaron pruebas unitarias del servicio (tasks.service.spec.ts).
+- Se tiparon los filtros de la lista y se separó el cálculo de la fecha actual.
+- Se corrigió la generación de identificadores para evitar tareas con el mismo id.
+- Se eliminó código duplicado en el formulario con el método createPersonGroup()
+.
+Para ejecutar las pruebas del servicio:
+npx ng test --watch=false --include=src/app/tasks/tasks.service.spec.ts
