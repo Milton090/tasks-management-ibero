@@ -1,11 +1,19 @@
 import { CommonModule } from '@angular/common';
 import { Component, Inject, OnInit } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators, AbstractControl, ValidatorFn, ValidationErrors } from '@angular/forms';
+import {
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+  AbstractControl,
+  ValidatorFn,
+  ValidationErrors,
+} from '@angular/forms';
 import { TasksService } from '../tasks.service';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-
 
 @Component({
 	selector: 'app-task-form',
@@ -25,23 +33,22 @@ export class TaskFormComponent implements OnInit {
 	taskForm: FormGroup;
 	taskToEdit: Task | null;
 
-	constructor(
-		private fb: FormBuilder,
-		private taskService: TasksService,
-		public dialogRef: MatDialogRef<TaskFormComponent>,
-		@Inject(MAT_DIALOG_DATA) public data: Task | null
-	) {
-		this.taskToEdit = data;
-		this.taskForm = this.fb.group({
-			id: [Math.floor(Math.random() * 1000)],
-			title: ['', Validators.required],
-			description: [''],
-			dueDate: ['', Validators.required],
-			people: this.fb.array([], Validators.required),
-			isCompleted: [false],
-		});
-
-	}
+  constructor(
+    private fb: FormBuilder,
+    private taskService: TasksService,
+    public dialogRef: MatDialogRef<TaskFormComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: Task | null,
+  ) {
+    this.taskToEdit = data;
+    this.taskForm = this.fb.group({
+      id: [Date.now()],
+      title: ['', Validators.required],
+      description: [''],
+      dueDate: ['', Validators.required],
+      people: this.fb.array([], Validators.required),
+      isCompleted: [false],
+    });
+  }
 
 	ngOnInit() {
 		if (this.taskToEdit) {
@@ -49,34 +56,41 @@ export class TaskFormComponent implements OnInit {
 		}
 	}
 
-	initializeForm(task: Task) {
-		this.taskForm.patchValue(task);
-		const peopleArray = this.people;
-		peopleArray.clear();
-
-		task.people.forEach(person => {
-			const personGroup = this.fb.group({
-				fullName: [person.fullName, [Validators.required, Validators.minLength(5), this.uniqueFullNameValidator()]],
-				age: [person.age, [Validators.required, Validators.min(18)]],
-				skills: this.fb.array(person.skills.map(skill => this.fb.control(skill, Validators.required)), this.requiredSkillValidator())
-			});
-			peopleArray.push(personGroup);
-		});
-	}
+  initializeForm(task: Task) {
+    this.taskForm.patchValue(task);
+    this.people.clear();
+    task.people.forEach((person) =>
+      this.people.push(this.createPersonGroup(person)),
+    );
+  }
+  // Crea el formulario de una persona (vacío o con los datos de una persona existente)
+  private createPersonGroup(person?: Person): FormGroup {
+    return this.fb.group({
+      fullName: [
+        person?.fullName ?? '',
+        [
+          Validators.required,
+          Validators.minLength(5),
+          this.uniqueFullNameValidator(),
+        ],
+      ],
+      age: [person?.age ?? null, [Validators.required, Validators.min(18)]],
+      skills: this.fb.array(
+        (person?.skills ?? []).map((skill) =>
+          this.fb.control(skill, Validators.required),
+        ),
+        this.requiredSkillValidator(),
+      ),
+    });
+  }
 
 	get people(): FormArray {
 		return this.taskForm.get('people') as FormArray;
 	}
 
-	addPerson() {
-		const personGroup = this.fb.group({
-			fullName: ['', [Validators.required, Validators.minLength(5), this.uniqueFullNameValidator()]],
-			age: [, [Validators.required, Validators.min(18)]],
-			skills: this.fb.array([], this.requiredSkillValidator()),
-		});
-
-		this.people.push(personGroup);
-	}
+  addPerson() {
+    this.people.push(this.createPersonGroup());
+  }
 
 	getSkills(personIndex: number): FormArray {
 		return this.people.at(personIndex).get('skills') as FormArray;
