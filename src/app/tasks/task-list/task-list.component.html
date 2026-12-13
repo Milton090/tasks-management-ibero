@@ -55,18 +55,10 @@
                            </ul>
                         </td>
                         <td>
-   <span *ngIf="task.isCompleted" class="badge bg-success">
-      Completada
-   </span>
-
-   <span *ngIf="isOverdue(task)" class="badge bg-danger">
-      Vencida
-   </span>
-
-   <span *ngIf="!task.isCompleted && !isOverdue(task)" class="badge bg-warning">
-      Pendiente
-   </span>
-</td>
+                           <span *ngIf="task.isCompleted" class="badge bg-success">Completada</span>
+                           <span *ngIf="isOverdue(task)" class="badge bg-danger">Vencida</span>
+                           <span *ngIf="!task.isCompleted && !isOverdue(task)" class="badge bg-warning">Pendiente</span>
+                        </td>
                         <td>
                            <div ngbDropdown>
                               <button class="btn btn-primary d-flex align-items-center" ngbDropdownToggle>

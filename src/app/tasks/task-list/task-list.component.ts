@@ -1,16 +1,19 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { TasksService } from '../tasks.service';
 import { TaskFormComponent } from '../task-form/task-form.component';
 import { MatDialog } from '@angular/material/dialog';
 
+// Filtros válidos de la lista (evita errores al escribir los textos a mano)
+export type TaskFilter = 'all' | 'completed' | 'pending';
 
 @Component({
   selector: 'app-task-list',
   templateUrl: './task-list.component.html',
   styleUrls: ['./task-list.component.scss']
 })
-export class TaskListComponent {
-  selectedFilter: string = 'all';
+export class TaskListComponent implements OnInit, OnDestroy {
+  selectedFilter: TaskFilter = 'all';
   searchText: string = '';
   tasks: Task[] = [];
   currentPage = 1;
@@ -18,17 +21,25 @@ export class TaskListComponent {
 
   taskToEdit: Task | null = null;
 
+  // Suscripción a la lista de tareas; se cancela al destruir el componente
+  private tasksSubscription?: Subscription;
+
   constructor(
     private taskService: TasksService,
     private dialog: MatDialog
   ) { }
 
   ngOnInit() {
-    this.taskService.tasksSubject.subscribe(tasks => {
+    this.tasksSubscription = this.taskService.tasksSubject.subscribe(tasks => {
       this.tasks = tasks;
     });
   }
 
+  ngOnDestroy() {
+    this.tasksSubscription?.unsubscribe();
+  }
+
+  // Tareas que cumplen el filtro y la búsqueda (sin paginar)
   get matchingTasks() {
     let filtered = this.tasks;
 
@@ -46,9 +57,12 @@ export class TaskListComponent {
     return filtered;
   }
 
+  // Tareas de la página actual
   get filteredTasks() {
     return this.matchingTasks.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize);
   }
+
+  // Contadores del resumen
   get totalTasks(): number {
     return this.tasks.length;
   }
@@ -60,8 +74,8 @@ export class TaskListComponent {
   get pendingTasks(): number {
     return this.tasks.filter(task => !task.isCompleted).length;
   }
-  
-  setFilter(filter: string) {
+
+  setFilter(filter: TaskFilter) {
     this.selectedFilter = filter;
     this.currentPage = 1;
   }
@@ -78,35 +92,36 @@ export class TaskListComponent {
     this.taskToEdit = task;
   }
 
-  
-  //verifica si una tarea esta vencida
+  // Una tarea está vencida si no está completada y su fecha de entrega ya pasó
   isOverdue(task: Task): boolean {
     if (task.isCompleted || !task.dueDate) {
       return false;
     }
+    return task.dueDate < this.getTodayString();
+  }
 
+  // Fecha de hoy en formato YYYY-MM-DD (el mismo formato que usa dueDate)
+  private getTodayString(): string {
     const today = new Date();
-    const currentDate = [
+    return [
       today.getFullYear(),
       String(today.getMonth() + 1).padStart(2, '0'),
       String(today.getDate()).padStart(2, '0')
     ].join('-');
-    return task.dueDate < currentDate;
-
   }
 
+  // Pide confirmación antes de eliminar
   deleteTask(id: number) {
-  const task = this.tasks.find(t => t.id === id);
-  if (!task) {
-    return;
-  }
+    const task = this.tasks.find(t => t.id === id);
+    if (!task) {
+      return;
+    }
 
-  const confirmed = confirm(`¿Seguro que deseas eliminar la tarea "${task.title}"?`);
-
-  if (confirmed) {
-    this.taskService.deleteTask(id);
+    const confirmed = confirm(`¿Seguro que deseas eliminar la tarea "${task.title}"?`);
+    if (confirmed) {
+      this.taskService.deleteTask(id);
+    }
   }
-}
 
   onPageChange(page: number) {
     this.currentPage = page;
@@ -121,4 +136,3 @@ export class TaskListComponent {
     });
   }
 }
-
